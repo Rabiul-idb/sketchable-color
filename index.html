@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sketch Brush Demo</title>
+    
+      <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        color: #000;
+        background: #f7f7f8;
+        overflow-x: hidden;
+      }
+
+      /* Sketchable container */
+      #sketchable {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Canvas should fill and stay behind */
+      #sketchable canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100% !important;
+        z-index: 5;
+      }
+
+      /* Content inside sketchable */
+      .hero-content {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        background: white;
+        width: fit-content;
+        margin: auto;
+        border-radius: 20px;
+        padding: 60px;
+        margin-top: 100px;
+      }
+
+      .hero-content h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+      }
+
+      .hero-content p {
+        font-size: 1.2rem;
+        max-width: 600px;
+        margin-bottom: 2rem;
+        opacity: 0.85;
+      }
+
+      .hero-content button {
+        padding: 12px 30px;
+        background: #ffe500;
+        color: #111;
+        border: none;
+        border-radius: 25px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s ease;
+      }
+
+      .hero-content button:hover {
+        background: #fff;
+      }
+
+      /* Content outside */
+      .main-content {
+        background: #fff;
+        padding: 80px 20px;
+        text-align: center;
+        width: fit-content;
+        margin: auto;
+        margin-top: 80px;
+      }
+
+      .main-content h2 {
+        font-size: 2rem;
+        margin-bottom: 20px;
+      }
+
+      .main-content p {
+        font-size: 1.1rem;
+        max-width: 700px;
+        margin: 0 auto;
+        opacity: 0.8;
+      }
+    </style>
+    
+  </head>
+  <body>
+    <div id="sketchable">
+
+         <div class="hero-content">
+        <h1>Creative Brush Effect</h1>
+        <p>Move your cursor or touch to paint glowing strokes on the background.</p>
+        <button>Explore More</button>
+      </div>
+
+      <div class="main-content">
+       <h2>About This Demo</h2>
+       <p>
+         This section lies outside the sketchable area. The top hero area is powered by
+         Sketch.js and creates a dynamic brush effect that reacts to your cursor or touch.
+       </p>
+     </div>
+    </div>
+
+
+    <!-- Include Sketch.js -->
+    <script src="https://cdn.jsdelivr.net/gh/soulwire/sketch.js/js/sketch.min.js"></script>
+
+    <!-- Your Brush Script -->
+    <script>
+      const COLOURS = ["#ffef5c", "#ffe500"];
+      let radius = 0;
+
+      Sketch.create({
+        container: document.getElementById("sketchable"),
+        autoclear: false,
+        retina: "auto",
+
+        update() {
+          radius = 2 + Math.abs(Math.sin(this.millis * 0.003) * 50);
+        },
+
+        keydown() {
+          if (this.keys.C) this.clear();
+        },
+
+        click() {
+          if (this.click) this.clear();
+        },
+
+        touchmove() {
+          for (let i = this.touches.length - 1; i >= 0; i--) {
+            const touch = this.touches[i];
+
+            this.lineCap = "round";
+            this.lineJoin = "round";
+            this.fillStyle = this.strokeStyle = COLOURS[i % COLOURS.length];
+            this.lineWidth = radius;
+
+            this.beginPath();
+            this.moveTo(touch.ox, touch.oy);
+            this.lineTo(touch.x, touch.y);
+            this.stroke();
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
